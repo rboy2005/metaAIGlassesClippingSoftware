@@ -1,0 +1,20 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - run: >
+          xcodebuild -project VanguardClip.xcodeproj -scheme VanguardClip
+          -configuration Release -sdk iphoneos -destination 'generic/platform=iOS'
+          -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/VanguardClip.app Payload/
+          zip -r VanguardClip.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VanguardClip
+          path: VanguardClip.ipa
