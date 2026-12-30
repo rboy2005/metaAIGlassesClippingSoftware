@@ -1,0 +1,36 @@
+name: VanguardClip
+options:
+  bundleIdPrefix: com.example
+packages:
+  DAT:
+    url: https://github.com/facebook/meta-wearables-dat-ios
+    from: 1.0.0
+targets:
+  VanguardClip:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Sources]
+    dependencies:
+      - package: DAT
+        product: MWDATCore
+      - package: DAT
+        product: MWDATCamera
+    settings:
+      SWIFT_VERSION: "5.0"
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [vanguardclip]
+        LSApplicationQueriesSchemes: [fb-viewapp]
+        UISupportedExternalAccessoryProtocols: [com.meta.ar.wearable]
+        UIBackgroundModes: [bluetooth-peripheral, bluetooth-central, external-accessory]
+        NSBluetoothAlwaysUsageDescription: Connects to your Meta glasses
+        NSPhotoLibraryAddUsageDescription: Saves your clips
+        MWDAT:
+          AppLinkURLScheme: "vanguardclip://"
+          MetaAppID: "0"
+          ClientToken: "0"
+          TeamID: "REPLACEME"
