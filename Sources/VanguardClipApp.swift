@@ -116,14 +116,17 @@ final class Glasses: ObservableObject {
         guard session == nil else { return }
         do {
             let wearables = Wearables.shared
+            let selector = AutoDeviceSelector(wearables: wearables)
+            status = "Looking for glasses..."
+            for await device in selector.activeDeviceStream() where device != nil { break }
+            status = "Glasses found"
             var permission = try await wearables.checkPermissionStatus(.camera)
             if permission != .granted {
                 permission = try await wearables.requestPermission(.camera)
             }
             guard permission == .granted else { status = "Camera permission denied"; return }
 
-            let s = try wearables.createSession(
-                deviceSelector: AutoDeviceSelector(wearables: wearables))
+            let s = try wearables.createSession(deviceSelector: selector)
             session = s
             let states = s.stateStream()
             try s.start()
